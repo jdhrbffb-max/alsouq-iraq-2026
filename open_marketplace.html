@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087f5b">
+<title>السوق المفتوح</title>
+<style>
+:root{--green:#087f5b;--dark:#07543e;--bg:#f4f6f5;--ink:#17211d;--muted:#6b7771;--line:#e5ebe7}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--green);color:#fff;padding:18px max(18px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:25px;font-weight:800}.brand small{display:block;font-size:12px;font-weight:400;opacity:.9;margin-top:4px}
+button,.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--green);color:white;font-weight:700;cursor:pointer;font-size:14px}
+button:hover,.btn:hover{background:var(--dark)}.outline{background:#fff;color:var(--green);border:1px solid #d5e4dc}
+main{max-width:1120px;margin:22px auto;padding:0 16px}
+.hero{background:linear-gradient(120deg,#07543e,#0a9870);color:white;border-radius:18px;padding:26px;display:grid;grid-template-columns:1.4fr 1fr;gap:18px;align-items:center}
+.hero h1{margin:0 0 8px;font-size:28px}.hero p{margin:0;line-height:1.8;opacity:.93}
+.search{display:flex;background:#fff;border-radius:12px;padding:5px;gap:5px;margin-top:18px}.search input{border:0;outline:0;min-width:0;flex:1;padding:10px;font-size:15px}.search button{white-space:nowrap}
+.hero-art{font-size:74px;text-align:center}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:25px 0 13px;gap:10px}.section-head h2{font-size:20px;margin:0}
+.categories{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.cat{background:white;border:1px solid var(--line);border-radius:13px;padding:15px 8px;text-align:center;cursor:pointer;font-weight:700}.cat span{display:block;font-size:27px;margin-bottom:7px}.cat:hover{border-color:var(--green);color:var(--green)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar select{border:1px solid var(--line);border-radius:9px;padding:9px;background:white}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.photo{height:155px;background:#e7eeea;display:grid;place-items:center;font-size:48px;color:#7c9287;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}
+.info{padding:12px}.info h3{font-size:15px;margin:0 0 8px;line-height:1.5}.price{font-size:17px;color:var(--green);font-weight:800}.meta{font-size:12px;color:var(--muted);margin-top:8px}.card-actions{display:flex;gap:7px;padding:0 12px 12px}.card-actions button{flex:1;padding:9px 5px}
+.empty{background:#fff;border:1px dashed #cbd8d0;border-radius:14px;padding:35px;text-align:center;color:var(--muted);grid-column:1/-1}
+footer{text-align:center;color:var(--muted);padding:30px 10px;font-size:13px}
+.modal{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:15px;z-index:5}.modal.show{display:flex}
+.dialog{background:white;border-radius:16px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto}.dialog h2{margin:0 0 15px}
+.field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:11px;border:1px solid #d9e2dc;border-radius:9px;font:inherit}.field textarea{min-height:75px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dialog-actions{display:flex;gap:8px;margin-top:16px}.dialog-actions>*{flex:1}
+.notice{font-size:12px;color:var(--muted);line-height:1.7}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.categories{grid-template-columns:repeat(3,1fr)}.hero{grid-template-columns:1fr}.hero-art{display:none}}
+@media(max-width:440px){header{padding:14px}.brand{font-size:21px}.grid{gap:9px}.photo{height:120px}.info{padding:9px}.card-actions{padding:0 9px 9px}.hero{padding:20px}.hero h1{font-size:23px}.row{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="brand">🛍️ السوق المفتوح <small>كل شيء تريده… بمكان واحد</small></div><button onclick="openModal()">＋ أضف إعلانك</button></header>
+<main>
+<section class="hero"><div><h1>بيع واشتري بكل سهولة</h1><p>اكتشف آلاف المنتجات والإعلانات بالقرب منك. ابحث عن اللي تحتاجه أو اعرض أغراضك للبيع.</p>
+<div class="search"><input id="search" placeholder="شنو تدور عليه؟ سيارة، موبايل، بيت..." oninput="render()"><button onclick="render()">بحث</button></div></div><div class="hero-art">🏡 🚗 📱</div></section>
+<div class="section-head"><h2>تصفح الأقسام</h2></div>
+<div class="categories" id="categories"></div>
+<div class="section-head"><h2 id="listTitle">أحدث الإعلانات</h2><div class="toolbar"><select id="sort" onchange="render()"><option value="new">الأحدث أولاً</option><option value="low">السعر: الأقل</option><option value="high">السعر: الأعلى</option></select></div></div>
+<div class="grid" id="listings"></div>
+</main>
+<footer>السوق المفتوح © 2026 — نموذج أولي قابل للتطوير</footer>
+<div class="modal" id="modal"><div class="dialog"><h2>أضف إعلان جديد</h2>
+<form id="adForm">
+<div class="field"><label>عنوان الإعلان *</label><input name="title" required maxlength="70" placeholder="مثلاً: آيفون 14 بحالة ممتازة"></div>
+<div class="row"><div class="field"><label>القسم *</label><select name="category" required id="formCategory"></select></div><div class="field"><label>السعر بالدينار العراقي *</label><input name="price" type="number" min="0" required placeholder="250000"></div></div>
+<div class="row"><div class="field"><label>المحافظة / المدينة</label><input name="city" placeholder="مثلاً: بغداد"></div><div class="field"><label>رقم الهاتف أو واتساب *</label><input name="phone" required placeholder="07xxxxxxxxx"></div></div>
+<div class="field"><label>تفاصيل الإعلان</label><textarea name="desc" placeholder="اكتب تفاصيل المنتج وحالته..."></textarea></div>
+<div class="field"><label>صورة المنتج</label><input name="image" type="file" accept="image/*"></div>
+<p class="notice">ملاحظة: هذا إصدار تجريبي؛ الإعلانات تُحفظ على نفس الجهاز والمتصفح فقط، وليست منشورة للآخرين بعد.</p>
+<div class="dialog-actions"><button type="submit">نشر الإعلان</button><button type="button" class="outline" onclick="closeModal()">إلغاء</button></div>
+</form></div></div>
+<script>
+const cats=[['الكل','🛍️'],['سيارات','🚗'],['عقارات','🏠'],['موبايلات','📱'],['إلكترونيات','💻'],['أثاث','🛋️'],['ملابس','👕'],['وظائف','💼'],['أخرى','📦']];
+const seeds=[
+{title:'تويوتا كورولا 2020',category:'سيارات',price:23500000,city:'بغداد',phone:'07700000000',desc:'سيارة نظيفة، فحص كامل، استخدام شخصي.',emoji:'🚗'},
+{title:'آيفون 14 برو - 256GB',category:'موبايلات',price:850000,city:'بعقوبة',phone:'07700000000',desc:'حالة ممتازة مع جميع الملحقات.',emoji:'📱'},
+{title:'شقة للإيجار',category:'عقارات',price:450000,city:'أربيل',phone:'07700000000',desc:'شقة مرتبة، غرفتان وصالة.',emoji:'🏠'},
+{title:'لابتوب للدراسة والعمل',category:'إلكترونيات',price:550000,city:'البصرة',phone:'07700000000',desc:'جهاز سريع وبحالة جيدة.',emoji:'💻'},
+{title:'غرفة نوم كاملة',category:'أثاث',price:700000,city:'النجف',phone:'07700000000',desc:'نظيفة والاستعمال خفيف.',emoji:'🛏️'},
+{title:'ساعة يد أنيقة',category:'أخرى',price:45000,city:'كربلاء',phone:'07700000000',desc:'هدية جديدة داخل العلبة.',emoji:'⌚'}
+];
+let active='الكل';
+const money=n=>new Intl.NumberFormat('en-US').format(Number(n)||0)+' د.ع';
+function getAds(){try{return JSON.parse(localStorage.getItem('souq_ads')||'[]')}catch{return []}}
+function saveAds(a){localStorage.setItem('souq_ads',JSON.stringify(a))}
+function renderCats(){document.getElementById('categories').innerHTML=cats.slice(1).map(c=>`<div class="cat" onclick="choose('${c[0]}')"><span>${c[1]}</span>${c[0]}</div>`).join('');document.getElementById('formCategory').innerHTML=cats.slice(1).map(c=>`<option>${c[0]}</option>`).join('')}
+function choose(c){active=c;document.getElementById('listTitle').textContent=c==='الكل'?'أحدث الإعلانات':'إعلانات '+c;render()}
+function render(){let q=document.getElementById('search').value.trim().toLowerCase();let ads=[...getAds(),...seeds];ads=ads.filter(a=>(active==='الكل'||a.category===active)&&(!q||[a.title,a.category,a.city,a.desc].join(' ').toLowerCase().includes(q)));let s=document.getElementById('sort').value;if(s==='low')ads.sort((a,b)=>a.price-b.price);if(s==='high')ads.sort((a,b)=>b.price-a.price);document.getElementById('listings').innerHTML=ads.length?ads.map((a,i)=>`<article class="card"><div class="photo">${a.image?`<img src="${a.image}" alt="">`:a.emoji||'📦'}</div><div class="info"><h3>${esc(a.title)}</h3><div class="price">${money(a.price)}</div><div class="meta">📍 ${esc(a.city||'العراق')} · ${esc(a.category)}</div><div class="meta">${esc(a.desc||'')}</div></div><div class="card-actions"><button onclick="contact('${encodeURIComponent(a.phone||'')}')">اتصل بالبائع</button><button class="outline" onclick="shareAd('${encodeURIComponent(a.title)}')">مشاركة</button></div></article>`).join(''):'<div class="empty">ماكو إعلانات بهذا البحث حالياً. كن أول من يضيف إعلاناً!</div>'}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openModal(){document.getElementById('modal').classList.add('show')}function closeModal(){document.getElementById('modal').classList.remove('show')}
+function contact(p){let n=decodeURIComponent(p).replace(/[^\d+]/g,'');if(n)location.href='https://wa.me/'+n.replace(/^0/,'964');else alert('رقم البائع غير متوفر في هذا الإعلان التجريبي')}
+function shareAd(t){let title=decodeURIComponent(t);if(navigator.share)navigator.share({title,text:'شاهد هذا الإعلان في السوق المفتوح: '+title});else if(navigator.clipboard)navigator.clipboard.writeText(title).then(()=>alert('تم نسخ اسم الإعلان'))}
+document.getElementById('adForm').addEventListener('submit',e=>{e.preventDefault();let f=e.target,fd=new FormData(f),file=fd.get('image');let add=image=>{let a=getAds();a.unshift({title:fd.get('title'),category:fd.get('category'),price:Number(fd.get('price')),city:fd.get('city'),phone:fd.get('phone'),desc:fd.get('desc'),image,emoji:'📦',created:Date.now()});saveAds(a);f.reset();closeModal();choose('الكل');alert('تم حفظ إعلانك على هذا الجهاز!')};if(file&&file.size){let r=new FileReader();r.onload=()=>add(r.result);r.readAsDataURL(file)}else add(null)});
+renderCats();render();
+</script></body></html>
